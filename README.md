@@ -11,7 +11,7 @@ This archive provides a structured home for authorized technical reports, prepri
 
 | Report ID | Title / status | Files | Concept DOI |
 | --- | --- | --- | --- |
-| TR-001 | Awaiting first report | [Upload folder](https://github.com/Anuranjan055/reports/tree/main/tr-001) | Not yet registered |
+| [TR-001](https://github.com/Anuranjan055/reports/tree/main/tr-001) | **Technical Report: Detection in AmBC System with Multi-Antenna RF Source Broadcasting Generalized Correlated Signals** — Anuranjan Jha and Adarsh Patel | [PDF](https://anuranjan055.github.io/reports/tr-001/report.pdf) · [GitHub](https://github.com/Anuranjan055/reports/blob/main/tr-001/report.pdf) | Not yet registered |
 
 ## Upload or update a report
 
@@ -26,7 +26,7 @@ This archive provides a structured home for authorized technical reports, prepri
 Once a PDF has been deposited, the GitHub file URL remains consistent across revisions while the repository, branch, and file path remain unchanged.
 
 - GitHub path for TR-001: `tr-001/report.pdf`
-- Intended short Pages URL: `https://anuranjan055.github.io/reports/tr-001/report.pdf` (requires Pages deployment and PDF upload).
+- Stable PDF URL: [TR-001 PDF](https://anuranjan055.github.io/reports/tr-001/report.pdf).
 
 ### Permanent academic identifiers
 
