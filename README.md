@@ -21,7 +21,9 @@ This archive provides a structured home for authorized technical reports, prepri
 2. Choose **Add file → Upload files**, select the revised PDF using the report’s existing venue-specific filename (e.g., `WCL.pdf`, `EuCNC.pdf`, or `ANTS.pdf`), and commit to `main`.
 3. For subsequent revisions, replace the PDF while retaining its existing path and filename. File history remains available in GitHub.
 4. Update the report's metadata and the catalogue when the document is deposited.
-5. For the next report, use the [TR-004 upload template](https://github.com/Anuranjan-Jha/reports/tree/main/tr-004). For each subsequent distinct report, create the next numbered folder (`tr-005`, `tr-006`, etc.) and copy the template README, updating its report ID, metadata, and PDF filename. Add a catalogue entry only when the actual PDF is available.
+5. For each new, distinct report, use the next unused placeholder folder. After TR-010, create the next numbered folder and copy the template README, updating its report ID, metadata, and PDF filename. Add a catalogue entry only when the actual PDF is available.
+
+**Future report templates (no PDFs deposited):** [TR-004](https://github.com/Anuranjan-Jha/reports/tree/main/tr-004) · [TR-005](https://github.com/Anuranjan-Jha/reports/tree/main/tr-005) · [TR-006](https://github.com/Anuranjan-Jha/reports/tree/main/tr-006) · [TR-007](https://github.com/Anuranjan-Jha/reports/tree/main/tr-007) · [TR-008](https://github.com/Anuranjan-Jha/reports/tree/main/tr-008) · [TR-009](https://github.com/Anuranjan-Jha/reports/tree/main/tr-009) · [TR-010](https://github.com/Anuranjan-Jha/reports/tree/main/tr-010)
 
 ### Stable links
 
