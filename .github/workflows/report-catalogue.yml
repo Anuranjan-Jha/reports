@@ -1,0 +1,91 @@
+name: Update report catalogue and deploy Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: reports-catalogue-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: read
+    steps:
+      - name: Check out latest report archive
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Regenerate report catalogue
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard FETCH_HEAD
+            python3 .github/scripts/update_catalogue.py
+            git add README.md
+            if git diff --cached --quiet; then
+              break
+            fi
+            git commit -m 'Update report catalogue automatically'
+            if git push origin HEAD:main; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+          done
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Build catalogue and report pages with Jekyll
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: Verify Pages entry and every PDF
+        shell: bash
+        run: |
+          test -s _site/index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          for folder in Path('.').glob('tr-*'):
+              if folder.is_dir():
+                  for pdf in folder.iterdir():
+                      if pdf.is_file() and pdf.suffix.lower() == '.pdf':
+                          published = Path('_site') / pdf
+                          assert published.is_file(), f'Missing PDF: {pdf}'
+                          assert hashlib.sha256(pdf.read_bytes()).digest() == hashlib.sha256(published.read_bytes()).digest(), f'PDF changed: {pdf}'
+          PY
+      - name: Upload Pages build
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy updated site
+        id: deployment
+        uses: actions/deploy-pages@v4
