@@ -1,19 +1,23 @@
-# TR-001 — Research report
+# TR-001 — Technical Report
 
-**Status:** Awaiting first PDF deposit. No DOI has been registered.
+## Detection in AmBC System with Multi-Antenna RF Source Broadcasting Generalized Correlated Signals
 
-This folder reserves the local report identifier TR-001.
+**Authors:** Anuranjan Jha and Adarsh Patel  
+**Document type:** Technical report  
+**Date archived on GitHub:** 25 December 2026  
+**Report ID:** TR-001  
+**Concept DOI:** Not yet registered
 
-## Deposit and revise
+[**Read / download PDF**](https://anuranjan055.github.io/reports/tr-001/report.pdf) · [GitHub copy](https://github.com/Anuranjan055/reports/blob/main/tr-001/report.pdf) · [Original IIT Mandi-hosted PDF](https://faculty.iitmandi.ac.in/~adarsh/Publications/TR_WCL_AmBC2026.pdf)
 
-1. Upload the initial PDF into this folder as `report.pdf`.
-2. To revise it, upload the revised PDF with exactly the same filename (`report.pdf`) and commit to `main`. Do not rename the folder, repository, or file.
-3. Edit this README with the report title, authors, revision date, and PDF link after upload.
+### Scope
 
-The intended stable PDF URL after upload and Pages deployment is:
+This technical report presents the detailed proof of Lemma IV.1 and detection-performance analysis associated with the correlated multi-antenna detection technique (COMET) for ambient backscatter communication systems.
 
-`https://anuranjan055.github.io/reports/tr-001/report.pdf`
+### Stable access and revisions
 
-For academic citation, deposit the authorized PDF in [Zenodo](https://zenodo.org/) and record the **concept DOI** here. For subsequent revisions, use **New version** on the existing Zenodo record. The concept DOI identifies all versions; each version DOI identifies a specific archived revision. GitHub does not register DOIs.
+The PDF is stored at `tr-001/report.pdf`. For future revisions, replace it at the same path on the `main` branch and update this metadata. The stable URL remains unchanged as long as the repository name, path and GitHub Pages deployment remain unchanged. Earlier revisions are retained in the [file history](https://github.com/Anuranjan055/reports/commits/main/tr-001/report.pdf).
 
-Only upload materials that may be publicly distributed.
+TR-001 is a local report identifier, not a DOI. For persistent academic identification, an authorized deposit in [Zenodo](https://zenodo.org/) can provide a concept DOI for all versions and distinct version DOIs for specific revisions.
+
+[Back to report catalogue](https://github.com/Anuranjan055/reports)
