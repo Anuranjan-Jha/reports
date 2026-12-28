@@ -1,0 +1,85 @@
+name: Prepare verified public-only report archive
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: prepare-report-archive
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.repository == 'Anuranjan-Jha/reports-public-staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Copy only already-public, approved reports and templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e tr-001 && test ! -e tr-004
+          test ! -e tr-002 && test ! -e tr-003
+          src="$RUNNER_TEMP/reports-source"
+          git clone --depth 1 --single-branch --branch main https://github.com/Anuranjan-Jha/reports.git "$src"
+          mkdir -p .github/scripts
+          cp "$src/.github/scripts/update_catalogue.py" .github/scripts/update_catalogue.py
+          cp "$src/README.md" README.md
+          for id in 002 003 005 006 007 008 009 010; do
+            cp -a "$src/tr-$id" "tr-$id"
+          done
+          test -s tr-002/EuCNC.pdf && test -s tr-003/ANTS.pdf
+          python3 - <<'PY'
+          from pathlib import Path
+          from datetime import datetime
+          import re
+          catalogue = Path('README.md')
+          text = catalogue.read_text()
+          for id in ('002','003'):
+              row = next(line for line in text.splitlines() if line.startswith(f'| [TR-{id}]'))
+              match = re.search(r'<time datetime="([^"]+)">', row)
+              assert match and datetime.fromisoformat(match[1]).tzinfo, f'No verified archival time for TR-{id}'
+              meta = Path(f'tr-{id}/README.md')
+              data = meta.read_text()
+              assert '**First archived timestamp:**' not in data
+              meta.write_text(data.rstrip() + '\n\n**First archived timestamp:** ' + match[1] + '\n')
+          text = text.replace('e.g., [TR-001](https://github.com/Anuranjan-Jha/reports/tree/main/tr-001)', 'e.g., [TR-002](https://github.com/Anuranjan-Jha/reports/tree/main/tr-002)')
+          text = text.replace('e.g., `WCL.pdf`, `EuCNC.pdf`, or `ANTS.pdf`', 'e.g., `EuCNC.pdf` or `ANTS.pdf`')
+          text = text.replace('A report ID such as TR-001', 'A report ID such as TR-002')
+          text = text.replace('The catalogue lists the report automatically when a PDF is available.', 'Only upload cleared reports to this public archive. Unpublished reports must be held privately until their associated papers are verified as published.')
+          catalogue.write_text(text)
+          script = Path('.github/scripts/update_catalogue.py')
+          code = script.read_text()
+          old = '    result = subprocess.run(\n        ["git", "log", "--full-history"'
+          new = '''    metadata = folder / "README.md"
+    archived = get_field(metadata.read_text(encoding="utf-8"), "First archived timestamp") if metadata.is_file() else ""
+    if archived:
+        first = datetime.fromisoformat(archived)
+        if first.tzinfo is None:
+            raise ValueError(f"Missing timezone in archived timestamp for {folder.name}")
+        first = first.astimezone(timezone.utc)
+        ist = first.astimezone(ZoneInfo("Asia/Kolkata"))
+        return (f'<br><time datetime="{first.isoformat(timespec="seconds")}">'
+                f'First archived: {ist.strftime("%d %b %Y")} (IST)</time>')
+    result = subprocess.run(
+        ["git", "log", "--full-history"'''
+          assert code.count(old) == 1
+          script.write_text(code.replace(old, new))
+          PY
+          python3 .github/scripts/update_catalogue.py
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          text = Path('README.md').read_text()
+          assert not re.search(r'tr-00[14]/|TR-00[14]\]', text, re.I), 'Withheld links in catalogue'
+          assert not Path('tr-001').exists() and not Path('tr-004').exists()
+          assert {p.parent.name for p in Path('.').glob('tr-*/*.pdf')} == {'tr-002', 'tr-003'}, 'Unexpected report PDF'
+          for report, name in [('tr-002','EuCNC.pdf'), ('tr-003','ANTS.pdf')]:
+              assert (Path(report)/name).read_bytes().startswith(b'%PDF-')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md .github/scripts/update_catalogue.py tr-002 tr-003 tr-005 tr-006 tr-007 tr-008 tr-009 tr-010
+          git commit -m 'Prepare public report archive without unreleased PDFs'
+          git push origin HEAD:main
