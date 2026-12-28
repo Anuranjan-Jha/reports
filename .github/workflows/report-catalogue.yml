@@ -169,6 +169,36 @@ jobs:
                   assert dest.read_bytes() == placeholder
                   print(f"{rel}: generic Pages-only placeholder")
           PY
+      - name: Serve authorized unlisted report PDFs in Pages output only
+        env:
+          UNLISTED_REPORTS_CONTENT_KEY: ${{ secrets.UNLISTED_REPORTS_CONTENT_KEY }}
+        shell: bash
+        run: |
+          node <<'JS'
+          const fs=require('node:fs');
+          const path=require('node:path');
+          const crypto=require('node:crypto');
+          const files={'tr-001':'WCL.pdf','tr-004':'WCL-NCAS.pdf'};
+          const vault='.unlisted-reports';
+          if (fs.existsSync(path.join('_site',vault))) throw Error('Encrypted bundles must not be copied into Pages');
+          for (const [id,name] of Object.entries(files)) {
+            const rel=id+'/'+name, dest=path.join('_site',rel), bundle=path.join(vault,id+'.bin');
+            if (fs.existsSync(rel) || !fs.existsSync(bundle)) continue;
+            const keyText=process.env.UNLISTED_REPORTS_CONTENT_KEY||'';
+            if (!/^[0-9a-f]{64}$/.test(keyText)) throw Error('Missing or invalid content encryption key');
+            if (fs.lstatSync(bundle).isSymbolicLink() || fs.lstatSync(vault).isSymbolicLink() || fs.lstatSync(dest).isSymbolicLink() || fs.lstatSync(path.dirname(dest)).isSymbolicLink()) throw Error('Unsafe Pages path');
+            const blob=fs.readFileSync(bundle);
+            if (blob.length<32 || blob.subarray(0,3).toString()!=='UR1') throw Error('Invalid bundle');
+            const cipher=crypto.createDecipheriv('aes-256-gcm',Buffer.from(keyText,'hex'),blob.subarray(3,15));
+            cipher.setAAD(Buffer.from(rel));
+            cipher.setAuthTag(blob.subarray(15,31));
+            const pdf=Buffer.concat([cipher.update(blob.subarray(31)),cipher.final()]);
+            if (pdf.subarray(0,5).toString()!=='%PDF-' || pdf.length>50*1024*1024) throw Error('Invalid report PDF');
+            fs.writeFileSync(dest,pdf);
+            if (!fs.readFileSync(dest).equals(pdf)) throw Error('Pages write verification failed');
+            console.log(id+': unlisted PDF deployed at unchanged URL; no catalogue entry created');
+          }
+          JS
       - name: Upload Pages build
         uses: actions/upload-pages-artifact@v4
         with:
