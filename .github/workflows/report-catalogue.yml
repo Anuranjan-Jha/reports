@@ -117,6 +117,58 @@ jobs:
                           assert published.is_file(), f'Missing PDF: {pdf}'
                           assert hashlib.sha256(pdf.read_bytes()).digest() == hashlib.sha256(published.read_bytes()).digest(), f'PDF changed: {pdf}'
           PY
+      - name: Preserve reserved report PDF URLs without exposing private manuscripts
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+
+          def neutral_pdf():
+              # One generic page; no title, authors, DOI, or manuscript metadata.
+              stream = (
+                  b"0.12 0.22 0.29 rg\n"
+                  b"BT /F1 18 Tf 50 735 Td (Technical report not yet publicly available.) Tj ET\n"
+                  b"BT /F1 12 Tf 50 700 Td (This permanent address will serve the report after) Tj\n"
+                  b"0 -19 Td (verified publication. Please check again later.) Tj ET\n"
+                  b"0.82 0.87 0.89 RG 50 720 m 545 720 l S\n"
+              )
+              objects = [
+                  b"<< /Type /Catalog /Pages 2 0 R >>",
+                  b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                  b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "
+                  b"/Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+                  b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+                  b"<< /Length " + str(len(stream)).encode("ascii") + b" >>\nstream\n" + stream + b"endstream",
+              ]
+              result = b"%PDF-1.4\n"
+              offsets = [0]
+              for i, obj in enumerate(objects, 1):
+                  offsets.append(len(result))
+                  result += f"{i} 0 obj\n".encode("ascii") + obj + b"\nendobj\n"
+              xref = len(result)
+              result += f"xref\n0 {len(offsets)}\n0000000000 65535 f \n".encode("ascii")
+              for offset in offsets[1:]:
+                  result += f"{offset:010d} 00000 n \n".encode("ascii")
+              result += f"trailer\n<< /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode("ascii")
+              return result
+
+          placeholder = neutral_pdf()
+          for rel in ("tr-001/WCL.pdf", "tr-004/WCL-NCAS.pdf"):
+              source = Path(rel)
+              dest = Path("_site") / rel
+              if source.is_symlink() or dest.is_symlink() or source.parent.is_symlink() or dest.parent.is_symlink():
+                  raise RuntimeError(f"Unsafe PDF path: {rel}")
+              if source.is_file():
+                  assert dest.is_file() and hashlib.sha256(source.read_bytes()).digest() == hashlib.sha256(dest.read_bytes()).digest(), f"Real PDF changed: {rel}"
+                  print(f"{rel}: genuine published PDF retained")
+              else:
+                  assert not source.exists() and not dest.exists(), f"Unexpected PDF path: {rel}"
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  dest.write_bytes(placeholder)
+                  assert dest.read_bytes() == placeholder
+                  print(f"{rel}: generic Pages-only placeholder")
+          PY
       - name: Upload Pages build
         uses: actions/upload-pages-artifact@v4
         with:
