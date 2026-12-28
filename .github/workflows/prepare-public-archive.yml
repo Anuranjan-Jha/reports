@@ -53,17 +53,17 @@ jobs:
           code = script.read_text()
           old = '    result = subprocess.run(\n        ["git", "log", "--full-history"'
           new = '''    metadata = folder / "README.md"
-    archived = get_field(metadata.read_text(encoding="utf-8"), "First archived timestamp") if metadata.is_file() else ""
-    if archived:
-        first = datetime.fromisoformat(archived)
-        if first.tzinfo is None:
-            raise ValueError(f"Missing timezone in archived timestamp for {folder.name}")
-        first = first.astimezone(timezone.utc)
-        ist = first.astimezone(ZoneInfo("Asia/Kolkata"))
-        return (f'<br><time datetime="{first.isoformat(timespec="seconds")}">'
-                f'First archived: {ist.strftime("%d %b %Y")} (IST)</time>')
-    result = subprocess.run(
-        ["git", "log", "--full-history"'''
+              archived = get_field(metadata.read_text(encoding="utf-8"), "First archived timestamp") if metadata.is_file() else ""
+              if archived:
+                  first = datetime.fromisoformat(archived)
+                  if first.tzinfo is None:
+                      raise ValueError(f"Missing timezone in archived timestamp for {folder.name}")
+                  first = first.astimezone(timezone.utc)
+                  ist = first.astimezone(ZoneInfo("Asia/Kolkata"))
+                  return (f'<br><time datetime="{first.isoformat(timespec="seconds")}">'
+                          f'First archived: {ist.strftime("%d %b %Y")} (IST)</time>')
+              result = subprocess.run(
+                  ["git", "log", "--full-history"'''
           assert code.count(old) == 1
           script.write_text(code.replace(old, new))
           PY
