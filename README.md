@@ -22,6 +22,9 @@ The catalogue is generated automatically from the PDF files and metadata in each
 
 ## Upload or update a report
 
+Before uploading or replacing any PDF, confirm permission for **that exact version** from the relevant rights holders and co-authors. Distinguish an original supplementary report, a preprint, an accepted manuscript, and the publisher's version of record. Add applicable copyright and submission/version notices, a complete citation to the associated published paper (including its existing DOI where available), and permission or attribution for reused material **inside the PDF**. Check the [IEEE conference posting policy](https://conferences.ieeeauthorcenter.ieee.org/get-published/post-your-paper/) or [IEEE journal posting policy](https://journals.ieeeauthorcenter.ieee.org/become-an-ieee-journal-author/publishing-ethics/guidelines-and-policies/post-publication-policies/) as appropriate. Verification of publication is not a grant of redistribution rights; do not release material without clearance.
+
+
 1. Open the relevant report folder (e.g., [TR-002](https://github.com/Anuranjan-Jha/reports/tree/main/tr-002)).
 2. Choose **Add file → Upload files**, select the revised PDF using the report’s existing venue-specific filename (e.g., `EuCNC.pdf` or `ANTS.pdf`), and commit to `main`.
 3. For subsequent revisions, replace the PDF while retaining its existing path and filename. File history remains available in GitHub.
